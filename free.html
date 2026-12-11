@@ -24,7 +24,7 @@
 <meta name="twitter:title" content="TrueSketch — Free sketch & reading preview, no payment">
 <meta name="twitter:description" content="Get your free sketch: our AI draws a pencil portrait in our mystical style and writes the opening of your reading — right here, free. One per person.">
 <meta name="twitter:image" content="https://truesketch.mehyar.us/assets/truesketch-logo.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TrueSketch Reading","url":"https://truesketch.mehyar.us/","description":"Personalized AI portrait sketch plus a two-page AI-written reading, delivered to your email and a private gallery link.","brand":{"@type":"Brand","name":"TrueSketch"},"offers":{"@type":"Offer","price":"37.00","priceCurrency":"USD","availability":"https://schema.org/OnlineOnly"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TrueSketch Reading","url":"https://truesketch.mehyar.us/","description":"Personalized AI portrait sketch plus a two-page AI-written reading, delivered to your email and a private gallery link. First two full readings free with a Google sign-in; then $37 each.","brand":{"@type":"Brand","name":"TrueSketch"},"offers":{"@type":"Offer","price":"37","priceCurrency":"USD","availability":"https://schema.org/OnlineOnly"}}</script>
 <script src="https://mehyar.us/msrc.js?v=2" defer></script>
 </head>
 <body>
@@ -37,7 +37,8 @@
     <a class="brand" href="index.html"><img src="assets/logo.png" alt="TrueSketch">True<span>Sketch</span></a>
     <nav class="nav">
       <a class="nav-secondary" href="teaser.html">See samples</a>
-      <a href="intake.html">Get yours — $37</a>
+      <a href="intake.html">Get yours — free</a>
+      <span class="ts-auth" data-ts-auth></span>
     </nav>
   </div>
 </header>
@@ -72,6 +73,12 @@
           </div>
           <div id="email-field" style="margin-top:12px">
             <input type="email" id="f-email" name="email" autocomplete="email" placeholder="you@example.com">
+            <input type="tel" id="f-phone" name="phone" autocomplete="tel" placeholder="Phone (optional)" style="margin-top:10px">
+            <input type="text" id="f-zip" name="zip" autocomplete="postal-code" placeholder="ZIP (optional)" style="margin-top:10px">
+            <div class="optin-row" style="margin-top:12px">
+              <input type="checkbox" id="f-sms">
+              <label for="f-sms">Yes — text me TrueSketch news and offers at this number. Msg & data rates may apply; up to 4 msgs/month. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</label>
+            </div>
           </div>
         </div>
         <button class="btn btn-primary btn-block" type="submit" id="free-submit">Draw my free sketch ✦</button>
@@ -93,7 +100,7 @@
     <p class="eyebrow">Your free sketch</p>
     <h2 id="free-title">This is how the AI sees you.</h2>
     <div class="teaser-frame" style="margin-top:18px">
-      <div class="watermark-band">Sample — unlock the full portrait for $37</div>
+      <div class="watermark-band">Sample — the full portrait is free</div>
       <div class="watermarked sketch-frame">
         <img id="free-img" alt="Your free TrueSketch portrait sketch">
         <div class="wm-tilt" aria-hidden="true">
@@ -115,28 +122,28 @@
     <div class="price-card" style="margin-top:28px">
       <div class="save">Your free sketch is just the beginning</div>
       <h3>Get the full portrait + 2-page reading</h3>
-      <div class="price">$37 <small>one-time</small></div>
+      <div class="price">2 free <small>then $37</small></div>
       <ul class="includes">
         <li>Print-ready sketch — no watermark</li>
         <li>Full two-page reading written about you</li>
         <li>Private gallery + downloads, forever</li>
-        <li>7-day redo-or-refund</li>
+        <li>Free redo within 7 days</li>
       </ul>
-      <a class="btn btn-gold btn-block" href="intake.html">Unlock mine — $37</a>
+      <a class="btn btn-gold btn-block" href="intake.html">Unlock mine — first two free</a>
     </div>
   </section>
 
   <!-- ── already-used state ───────────────────────────────── -->
   <section id="free-blocked" class="centered hidden">
-    <p class="eyebrow">One per person</p>
-    <h2>You've already used your free sketch.</h2>
-    <p class="lede">The free tier is one sketch per person — but your story deserves the full treatment.</p>
+    <p class="eyebrow">Daily limit reached</p>
+    <h2>You've used today's free sketches.</h2>
+    <p class="lede">The free preview is capped per day — but your first two full readings are free too, with a Google sign-in.</p>
     <div class="price-card" style="text-align:center">
       <div class="save">Next step</div>
       <h3>The full TrueSketch Reading</h3>
-      <div class="price">$37 <small>one-time</small></div>
+      <div class="price">2 free <small>then $37</small></div>
       <p>Unwatermarked print-ready sketch + your complete two-page reading, delivered in minutes.</p>
-      <a class="btn btn-gold btn-block" href="intake.html">Get your full portrait + reading — $37</a>
+      <a class="btn btn-gold btn-block" href="intake.html">Get your full portrait + reading — first two free</a>
     </div>
   </section>
 
@@ -147,6 +154,8 @@
   </section>
 </main>
 
+<p class="fineprint">TrueSketch is free with a Google account — your first two full readings are free; after that, a full sketch + reading is $37.</p>
+
 <footer>
   <div class="inner">
     <span>© 2026 TrueSketch · truesketch.mehyar.us</span>
@@ -155,6 +164,7 @@
 </footer>
 
 <script src="app.js"></script>
+<script src="gate-ui.js"></script>
 <script>
 (function () {
   "use strict";
@@ -212,7 +222,7 @@
       });
       var data = await res.json().catch(function () { return null; });
 
-      if (res.status === 403 && data && data.blocked) {
+      if ((res.status === 429 || res.status === 403) && data && data.blocked) {
         show("free-blocked");
         return;
       }
@@ -221,17 +231,27 @@
       }
 
       if (wantEmail) {
+        var qs = new URLSearchParams(window.location.search);
         fetch("/api/subscribe", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email: email, source: "free-tier" }),
+          body: JSON.stringify({
+            email: email,
+            phone: document.getElementById("f-phone").value.trim(),
+            zip: document.getElementById("f-zip").value.trim(),
+            sms_consent: document.getElementById("f-sms").checked,
+            source: "free-tier",
+            utm_source: qs.get("utm_source") || undefined,
+            utm_medium: qs.get("utm_medium") || undefined,
+            utm_campaign: qs.get("utm_campaign") || undefined,
+          }),
         }).catch(function () {});
       }
 
       document.getElementById("free-title").textContent = data.title || "This is how the AI sees you.";
       document.getElementById("free-img").src = data.sketch;
       var rh = data.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-      rh += '<div class="byline">From your free reading · unlock the full 2 pages for $37</div>';
+      rh += '<div class="byline">From your free reading · your first two full readings are free</div>';
       document.getElementById("free-reading").innerHTML = rh;
       show("free-result");
     } catch (err) {

@@ -1,5 +1,5 @@
 /* TrueSketch service worker — cache-first app shell, network-first API */
-const CACHE = "truesketch-v1";
+const CACHE = "truesketch-v3-freemium";
 const SHELL = [
   "/",
   "/index.html",
@@ -9,6 +9,7 @@ const SHELL = [
   "/gallery.html",
   "/styles.css",
   "/app.js",
+  "/gate-ui.js",
   "/manifest.json",
   "/assets/logo.png",
 ];

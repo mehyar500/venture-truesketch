@@ -11,8 +11,8 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L7YW1R4QLB');</script>
 <!-- End Google Analytics 4 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TrueSketch — Tell us about you: step 1 of your reading</title>
-<meta name="description" content="Step 1 of 2: tell us about you so the AI can draw your portrait sketch and write your personal reading. The more you share, the more personal it feels.">
+<title>TrueSketch — Tell us about you (first two readings free)</title>
+<meta name="description" content="Tell us about you so the AI can draw your portrait sketch and write your personal reading. Your first two full readings are free with a Google sign-in. The more you share, the more personal it feels.">
 <link rel="canonical" href="https://truesketch.mehyar.us/intake">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TrueSketch — Tell us about you: step 1 of your reading">
@@ -24,7 +24,7 @@
 <meta name="twitter:title" content="TrueSketch — Tell us about you: step 1 of your reading">
 <meta name="twitter:description" content="Step 1 of 2: tell us about you so the AI can draw your portrait sketch and write your personal reading. The more you share, the more personal it feels.">
 <meta name="twitter:image" content="https://truesketch.mehyar.us/assets/truesketch-logo.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TrueSketch Reading","url":"https://truesketch.mehyar.us/","description":"Personalized AI portrait sketch plus a two-page AI-written reading, delivered to your email and a private gallery link.","brand":{"@type":"Brand","name":"TrueSketch"},"offers":{"@type":"Offer","price":"37.00","priceCurrency":"USD","availability":"https://schema.org/OnlineOnly"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TrueSketch Reading","url":"https://truesketch.mehyar.us/","description":"Personalized AI portrait sketch plus a two-page AI-written reading, delivered to your email and a private gallery link. First two full readings free with a Google sign-in; then $37 each.","brand":{"@type":"Brand","name":"TrueSketch"},"offers":{"@type":"Offer","price":"37","priceCurrency":"USD","availability":"https://schema.org/OnlineOnly"}}</script>
 <script src="https://mehyar.us/msrc.js?v=2" defer></script>
 </head>
 <body>
@@ -39,18 +39,27 @@
       <a class="nav-secondary" href="teaser.html">See samples</a>
       <a class="nav-secondary" href="index.html#pricing">Pricing</a>
       <a class="nav-secondary" href="index.html#faq">FAQ</a>
+      <span class="ts-auth" data-ts-auth></span>
     </nav>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <p class="eyebrow">Step 1 of 2</p>
+    <p class="eyebrow">First two free · sign in with Google</p>
     <h1>Tell us about you.</h1>
     <p class="lede">This is everything the AI gets to draw and write from — the more <em>you</em> in here, the more personal your sketch and reading feel.</p>
   </section>
 
   <section>
+    <div id="signin-card" class="form-card signin-card" hidden>
+      <h3>One click to start ✦</h3>
+      <p class="lede">Sign in with Google and your first two full readings are free — no card, no checkout. Your sign-in is how we deliver your private gallery link.</p>
+      <a class="btn btn-primary btn-hero" href="/api/oauth/google?next=/intake.html">Sign in with Google — free</a>
+      <div class="status err" id="signin-note" hidden></div>
+    </div>
+
+    <p class="counter-line" id="counter-line" hidden></p>
     <form id="intake-form" class="form-card" novalidate>
       <div class="field">
         <label for="name">Your first name</label>
@@ -64,7 +73,7 @@
       <div class="field">
         <label for="email">Email</label>
         <input type="email" id="email" name="email" maxlength="200" placeholder="you@example.com" autocomplete="email" required>
-        <div class="hint">Checkout receipt, your private gallery link, and the "it's ready" email all come here.</div>
+        <div class="hint">From your Google sign-in — your private gallery link is delivered to this email.</div>
       </div>
       <div class="field">
         <label for="personality">About you — 3 to 4 lines</label>
@@ -76,19 +85,26 @@
         <input type="file" id="selfie" name="selfie" accept="image/jpeg,image/png,image/webp">
         <div class="hint">Style reference only — likeness not promised. Used once as loose inspiration (hair, general vibe), then deleted. Max ~1MB.</div>
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="continue-btn">Continue — $37 one-time</button>
+      <button type="submit" class="btn btn-primary btn-block" id="continue-btn">Continue</button>
       <div class="status" id="intake-status"></div>
     </form>
 
     <div id="checkout-box" class="form-card" hidden>
       <h3>You're one tap away ✦</h3>
-      <p class="lede">Your details are saved. Complete secure checkout and your sketch + reading start generating immediately.</p>
-      <button class="btn btn-gold btn-block" id="pay-btn">Pay $37 securely</button>
+      <p class="lede" id="claim-copy">Your details are saved. One tap and your sketch + reading start generating immediately.</p>
+      <button class="btn btn-gold btn-block" id="pay-btn">Generate mine</button>
       <div class="status" id="pay-status"></div>
-      <p class="lede" style="font-size:13px;margin-top:12px">Secure Stripe checkout · 7-day redo-or-refund · For entertainment purposes only</p>
+      <div id="paywall-box" hidden>
+        <p class="lede">You've used your 2 free readings. One more full sketch + reading is $37 — paid once, yours forever, never a subscription.</p>
+        <button class="btn btn-gold btn-block" id="buy-btn">Get another reading — $37</button>
+        <div class="status" id="buy-status"></div>
+      </div>
+      <p class="lede" style="font-size:13px;margin-top:12px">First two free with Google sign-in · then $37 · For entertainment purposes only</p>
     </div>
   </section>
 </main>
+
+<p class="fineprint">TrueSketch is free with a Google account — your first two full readings are free; after that, a full sketch + reading is $37.</p>
 
 <footer>
   <div class="inner">
@@ -98,6 +114,7 @@
 </footer>
 
 <script src="app.js"></script>
+<script src="gate-ui.js"></script>
 <script>
 (function () {
   "use strict";
@@ -107,25 +124,60 @@
   var checkoutBox = document.getElementById("checkout-box");
   var continueBtn = document.getElementById("continue-btn");
   var payBtn = document.getElementById("pay-btn");
+  var buyBtn = document.getElementById("buy-btn");
+  var buyStatus = document.getElementById("buy-status");
+  var paywallBox = document.getElementById("paywall-box");
+  var signinCard = document.getElementById("signin-card");
+  var signinNote = document.getElementById("signin-note");
+  var counterLine = document.getElementById("counter-line");
+  var emailInput = document.getElementById("email");
   var pending = null; // {intake_id, email, name}
+  var me = null;
 
   // Birthdate can't be in the future — set the max to today at load time.
   document.getElementById("birthdate").max = new Date().toISOString().slice(0, 10);
+
+  // ── gate state: signed out → the sign-in card is the whole page ──
+  var signinParam = new URLSearchParams(window.location.search).get("signin");
+  if (signinParam) {
+    signinNote.hidden = false;
+    signinNote.textContent = "That sign-in didn't finish — one more try usually does it.";
+  }
+  TSAuth.whenReady().then(function (m) {
+    me = m;
+    if (!m || !m.signed_in) {
+      signinCard.hidden = false;
+      form.hidden = true;
+      return;
+    }
+    emailInput.value = m.email;
+    emailInput.readOnly = true;
+    counterLine.hidden = false;
+    counterLine.textContent = TSAuth.counterText(m) + " · signed in as " + m.email;
+    if (m.covered) {
+      document.getElementById("claim-copy").textContent =
+        "Your details are saved. One tap and your sketch + reading start generating immediately — your purchase covers it.";
+      payBtn.textContent = "Generate mine — covered";
+    } else if (m.uses_left > 0) {
+      payBtn.textContent = "Generate mine — free (" + m.uses_left + " left)";
+    }
+  });
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var name = document.getElementById("name").value.trim();
     var birthdate = document.getElementById("birthdate").value;
-    var email = document.getElementById("email").value.trim();
+    var email = emailInput.value.trim();
     var personality = document.getElementById("personality").value.trim();
     var selfie = document.getElementById("selfie").files[0] || null;
 
-    if (!name || !birthdate || !email || personality.length < 20) {
-      TrueSketch.setStatus(status, "Please fill in every field — and give us at least a couple of sentences about you.", "err");
+    if (!me || !me.signed_in) {
+      signinCard.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      TrueSketch.setStatus(status, "That email doesn't look right — mind checking it?", "err");
+    if (!name || !birthdate || !email || personality.length < 20) {
+      TrueSketch.setStatus(status, "Please fill in every field — and give us at least a couple of sentences about you.", "err");
       return;
     }
     if (selfie && selfie.size > 1024 * 1024) {
@@ -161,17 +213,50 @@
   payBtn.addEventListener("click", async function () {
     if (!pending) return;
     payBtn.disabled = true;
-    TrueSketch.setStatus(payStatus, "Opening secure checkout…", "busy");
+    TrueSketch.setStatus(payStatus, "Claiming your reading…", "busy");
+    try {
+      var res = await fetch("/api/free", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ intake_id: pending.intake_id }),
+      });
+      var data = null;
+      try { data = await res.json(); } catch (err) {}
+      if (res.status === 402) {
+        paywallBox.hidden = false;
+        payBtn.hidden = true;
+        TrueSketch.setStatus(payStatus, "", "");
+        return;
+      }
+      if (res.status === 401) {
+        window.location.href = "intake.html?signin=expired";
+        return;
+      }
+      if (!res.ok || !data || !data.ok) {
+        if (res.status === 429) throw new Error("You've hit today's claim limit — please come back tomorrow.");
+        throw new Error((data && data.error) || ("claim_failed_" + res.status));
+      }
+      window.location.href = "success.html?token=" + encodeURIComponent(data.token);
+    } catch (err) {
+      TrueSketch.setStatus(payStatus, err.message + " Please try again.", "err");
+      payBtn.disabled = false;
+    }
+  });
+
+  buyBtn.addEventListener("click", async function () {
+    if (!pending || !me) return;
+    buyBtn.disabled = true;
+    TrueSketch.setStatus(buyStatus, "Opening secure checkout…", "busy");
     try {
       var data = await TrueSketch.startCheckout({
-        email: pending.email,
+        email: me.email,
         intake_id: pending.intake_id,
         name: pending.name,
       });
       window.location.href = data.checkout_url;
     } catch (err) {
-      TrueSketch.setStatus(payStatus, "Checkout hiccup: " + err.message + ". Please try again.", "err");
-      payBtn.disabled = false;
+      TrueSketch.setStatus(buyStatus, "Checkout didn't open — " + err.message + ". Please try again.", "err");
+      buyBtn.disabled = false;
     }
   });
 })();

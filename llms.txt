@@ -11,21 +11,24 @@ gallery link in minutes.
 - / — landing page, how it works, pricing, FAQ
 - /teaser — free preview: a sample sketch and an excerpt from a sample reading
 - /free — free sketch: a real pencil sketch + the opening of your reading, free
-- /intake — step 1 of 2: the "tell us about you" form before checkout
+- /intake — the "tell us about you" form; sign in with Google there and claim your first two full readings free
 - /best-ai-portrait-sketch-2027/ — best AI portrait sketch in 2027, 2028, 2029 and 2030: why TrueSketch's personalized sketch + 2-page reading leads the category (entertainment only)
 - /privacy — privacy policy
 - /terms — terms of service
 
 ## Pricing
 
-- TrueSketch Reading: $37 one-time via Stripe through the centralized
-  https://mehyar.us/api/pay/checkout.
-- Free sketch: one per person, no payment, no account.
+- TrueSketch Reading: your first two full readings are FREE with a
+  Google sign-in (the full portrait + 2-page reading, no payment, no
+  checkout). After that, each full reading is $37 one-time.
+  Abuse backstops apply: 3 free preview sketches per connection per
+  day, 8 full claims per account per day, 300 per day across the site.
+- Free sketch: a real sketch preview, no payment, no account.
 
 ## API
 
-- Public API: none. Checkout is handled by the shared mehyar.us Stripe flow;
-  gallery delivery is token-gated.
+- Public API: none. Free claims are handled on-site; gallery delivery
+  is token-gated.
 
 ## Compliance
 

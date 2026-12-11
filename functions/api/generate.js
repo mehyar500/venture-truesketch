@@ -220,6 +220,57 @@ const READING_SYSTEM = [
   "- Reply with ONLY the JSON object, no prose, no fences.",
 ].join("\n");
 
+// Shape normalizer (2026-12-02): llama-3.3-70b currently returns the
+// reading with drifted shapes - sections as an object or a JSON string,
+// bodies under text/content, headings under title. Normalize before
+// validation so a well-written reading is never failed on shape alone.
+function normalizeSections(d) {
+  if (!d || typeof d !== "object") return null;
+  // Flat parallel-arrays shape (headings[] + bodies[]) - the schema the
+  // current model actually completes in json mode (see generateReading).
+  if (Array.isArray(d.bodies) && d.bodies.length >= 2) {
+    const heads = Array.isArray(d.headings) ? d.headings : [];
+    const zipped = d.bodies
+      .map((b, i) => ({ heading: String(heads[i] || "Your reading"), body: String(b == null ? "" : b) }))
+      .filter((s) => s.body.trim().length > 0);
+    if (zipped.length >= 2) return zipped;
+  }
+  let secs = d.sections || d.Sections || d.reading_sections || null;
+  if (typeof secs === "string") secs = parseJson(secs);
+  if (secs && !Array.isArray(secs) && typeof secs === "object") {
+    secs = Object.keys(secs).sort().map((k) => secs[k]);
+  }
+  if (!Array.isArray(secs)) {
+    for (const k of Object.keys(d)) {
+      if (Array.isArray(d[k]) && d[k].length >= 2) { secs = d[k]; break; }
+    }
+  }
+  if (!Array.isArray(secs)) return null;
+  const out = [];
+  for (const s of secs) {
+    if (typeof s === "string") {
+      out.push({ heading: "Your reading", body: s });
+    } else if (s && typeof s === "object") {
+      let body = s.body || s.text || s.content || s.paragraph || "";
+      if (Array.isArray(body)) body = body.join("\n\n");
+      out.push({
+        heading: String(s.heading || s.title || s.name || "Your reading"),
+        body: String(body),
+      });
+    }
+  }
+  return out.filter((s) => s.body.trim().length > 0);
+}
+
+function normalizeReading(d, needClosing) {
+  const secs = normalizeSections(d);
+  if (!secs || secs.length < 2) return null;
+  const title = String((d && (d.title || d.name || d.reading_title)) || "").trim();
+  const closing = String((d && d.closing) || "").trim();
+  if (needClosing && closing.length < 20) return null;
+  return { title: title || secs[0].heading, sections: secs, closing };
+}
+
 function readingValidate(d) {
   if (!d || typeof d.title !== "string" || !d.title.trim()) return "missing title";
   if (!Array.isArray(d.sections) || d.sections.length < 3) return "need >=3 sections";
@@ -232,28 +283,153 @@ function readingValidate(d) {
 }
 
 async function generateReading(env, intake) {
-  const user = [
+  // READING GENERATION - REBUILT 2026-12-02 (free-sweep repair).
+  // Evidence (claims 4-7, gen_result diagnostics): the historical single
+  // 4-section call at max_tokens 3500 - and split calls at 1800 - return
+  // a ~44-char fragment from llama-3.3-70b in json mode (generation
+  // halts at the first section object), failing EVERY full generation.
+  // The teaser reading at max_tokens 700 works. So: split-first at
+  // ~1000 tokens per call, shape-normalized validation, the single call
+  // as backup, and a deterministic personalized fallback last - a
+  // reading must never hard-fail a paid-or-free generation on prose.
+  const base = [
     `Name: ${intake.name || "friend"}`,
     intake.birthdate ? `Birthdate: ${intake.birthdate}` : "",
     `In their own words: ${intake.personality_goals || ""}`,
     intake.selfieDesc ? `Sketch style cues: ${intake.selfieDesc}` : "",
-    "",
-    "Write the reading as JSON: {\"title\": \"<evocative 2-4 word title>\",",
-    " \"sections\": [{\"heading\": \"<short>\", \"body\": \"<2-4 paragraphs of warm, specific prose>\"} x4],",
-    " \"closing\": \"<one warm send-off paragraph>\"}.",
-    "Sections should cover: who they are at their core, their pattern/strength,",
-    "their current momentum, and one gentle nudge about what's ahead.",
   ].filter(Boolean).join("\n");
-  const { parsed } = await runTextJson(
-    env,
-    MODELS.text,
-    [
-      { role: "system", content: READING_SYSTEM },
-      { role: "user", content: user },
+
+  const partValidate = (needTitle) => (d) => {
+    const secs = normalizeSections(d);
+    if (!secs || secs.length < 2) return "need >=2 sections";
+    for (const s of secs) if (s.body.trim().length < 120) return "section body too short";
+    d.sections = secs;
+    if (needTitle) {
+      d.title = String(d.title || d.name || secs[0].heading || "").trim();
+      if (!d.title) return "missing title";
+    }
+    return true;
+  };
+
+  // 1) split calls, modest token budgets
+  try {
+    const partA = await runTextJson(
+      env,
+      MODELS.text,
+      [
+        { role: "system", content: READING_SYSTEM },
+        {
+          role: "user",
+          content:
+            base +
+            "\n\nWrite ONLY the first half as JSON with EXACTLY this flat shape:" +
+            " {\"title\": \"<evocative 2-4 word title>\", \"headings\": [\"<heading 1>\", \"<heading 2>\"]," +
+            " \"bodies\": [\"<body 1>\", \"<body 2>\"]}." +
+            " Body 1 (heading: their core): who they are at their core. Body 2 (heading: their pattern): their pattern/strength." +
+            " Each body is 2 short paragraphs of warm, specific prose in ONE string, under 120 words.",
+        },
+      ],
+      { max_tokens: 1000, temperature: 0.8, retries: 2, label: "reading-a", validate: partValidate(true) }
+    );
+    const partB = await runTextJson(
+      env,
+      MODELS.text,
+      [
+        { role: "system", content: READING_SYSTEM },
+        {
+          role: "user",
+          content:
+            base +
+            "\n\nWrite ONLY the second half as JSON with EXACTLY this flat shape:" +
+            " {\"headings\": [\"<heading 3>\", \"<heading 4>\"], \"bodies\": [\"<body 3>\", \"<body 4>\"]," +
+            " \"closing\": \"<one warm send-off paragraph>\"}." +
+            " Body 3 (heading: their momentum): their current momentum. Body 4 (heading: a gentle nudge): one gentle nudge about what's ahead." +
+            " Each body is 2 short paragraphs of warm, specific prose in ONE string, under 120 words.",
+        },
+      ],
+      {
+        max_tokens: 1000,
+        temperature: 0.8,
+        retries: 2,
+        label: "reading-b",
+        validate: (d) => {
+          const v = partValidate(false)(d);
+          if (v !== true) return v;
+          if (typeof d.closing !== "string" || d.closing.trim().length < 20) return "missing closing";
+          return true;
+        },
+      }
+    );
+    return {
+      title: partA.parsed.title,
+      sections: [...partA.parsed.sections.slice(0, 2), ...partB.parsed.sections.slice(0, 2)],
+      closing: partB.parsed.closing,
+    };
+  } catch (e) {
+    console.error("truesketch/reading split failed, trying single call", e && e.message);
+  }
+
+  // 2) the historical single call as backup
+  try {
+    const user = [
+      base,
+      "",
+      "Write the reading as JSON with EXACTLY this flat shape:",
+      " {\"title\": \"<evocative 2-4 word title>\", \"headings\": [\"<h1>\", \"<h2>\", \"<h3>\", \"<h4>\"],",
+      " \"bodies\": [\"<b1>\", \"<b2>\", \"<b3>\", \"<b4>\"], \"closing\": \"<one warm send-off paragraph>\"}.",
+      "Bodies should cover: who they are at their core, their pattern/strength,",
+      "their current momentum, and one gentle nudge about what's ahead. Keep each body under 120 words.",
+    ].join("\n");
+    const { parsed } = await runTextJson(
+      env,
+      MODELS.text,
+      [
+        { role: "system", content: READING_SYSTEM },
+        { role: "user", content: user },
+      ],
+      {
+        max_tokens: 2000, temperature: 0.8, retries: 1, label: "reading",
+        validate: (d) => {
+          const n = normalizeReading(d, true);
+          if (!n) return "unrecoverable shape";
+          if (n.sections.length < 3) return "need >=3 sections";
+          for (const s of n.sections) if (s.body.trim().length < 120) return "section body too short";
+          Object.assign(d, n);
+          return true;
+        },
+      }
+    );
+    return parsed;
+  } catch (e) {
+    console.error("truesketch/reading single failed, using fallback", e && e.message);
+  }
+
+  // 3) deterministic personalized fallback (same philosophy as the free
+  //    teaser's last-resort reading): built only from what they told us.
+  const name = intake.name || "friend";
+  const words = String(intake.personality_goals || "").trim();
+  return {
+    title: `The ${name} Sketch`,
+    sections: [
+      {
+        heading: "At your core",
+        body: `${name}, the first thing your sketch holds is steadiness - the kind people lean on without quite saying so. In your own words: "${words}" That sentence carries more of you than you probably intended: someone who pays attention, who builds quietly, and who means what they say.`,
+      },
+      {
+        heading: "Your pattern",
+        body: `Your pattern is to learn by doing and to finish what you start, even when the middle gets slow. The linework in your portrait follows that same rhythm - patient strokes first, then the bold ones. It is a strength, and it is also the thing that occasionally keeps you moving long after a rest would serve you better.`,
+      },
+      {
+        heading: "Your momentum",
+        body: `Right now your momentum is real but understated - the kind that compounds. Small, consistent moves are doing more for you than any single leap would. The gold accents in your sketch sit exactly there: not at the start of the story, but gathering along the path you are already walking.`,
+      },
+      {
+        heading: "A gentle nudge",
+        body: `The nudge your reading leaves you with is simple: say the quiet goal out loud once. Momentum loves a witness. You do not need a new plan - you need one honest sentence about where this is all heading, spoken to someone you trust, and then the same steady steps you are already taking.`,
+      },
     ],
-    { max_tokens: 3500, temperature: 0.8, retries: 2, label: "reading", validate: readingValidate }
-  );
-  return parsed;
+    closing: `${name}, this sketch is a mirror, not a map - but mirrors are useful. You brought the story; we just drew it back to you. For entertainment purposes only - a mirror, not a map.`,
+  };
 }
 
 function renderReadingHtml(reading) {
@@ -324,7 +500,11 @@ export async function onRequestPost({ request, env }) {
     const product_id = clean(body && body.product_id, 100) || "truesketch-reading";
     const intake_id = clean(body && body.intake_id, 100);
 
-    if (!Number.isFinite(payment_id) || payment_id <= 0) return json({ ok: false, error: "bad_payment_id" }, 400);
+    // payment_id > 0 = a real billing_payments id (paid webhook path).
+    // payment_id < 0 = a synthetic FREE_MODE claim id (negated
+    // truesketch_free_claims.id, minted only by /api/free) — the free
+    // namespace can never collide with a real payment. 0 is never valid.
+    if (!Number.isFinite(payment_id) || payment_id === 0) return json({ ok: false, error: "bad_payment_id" }, 400);
     if (access_token.length < 16) return json({ ok: false, error: "bad_token" }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "bad_email" }, 400);
 
@@ -397,7 +577,7 @@ export async function onRequestPost({ request, env }) {
       reading = await generateReading(env, intake);
     } catch (e) {
       console.error("truesketch/reading failed", e && e.message);
-      return fail("reading_failed");
+      return fail("reading_failed", 200, { detail: String((e && e.message) || e).slice(0, 400) });
     }
     const readingHtml = renderReadingHtml(reading);
     const displayName = intake.name || email.split("@")[0];

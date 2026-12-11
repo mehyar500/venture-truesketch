@@ -1,13 +1,16 @@
 // functions/api/free-generate.js
-// POST /api/free-generate — the IP-restricted free tier.
+// POST /api/free-generate — the anonymous free teaser tier.
 // Body: { name, birthdate?, personality }
 //
-// Rules:
-//   - Exactly ONE free generation per IP. The IP is claimed (INSERT) BEFORE
-//     generation so concurrent double-submits can't both run.
-//   - Output is deliberately partial: a watermarked sketch + a short
-//     reading excerpt (2 paragraphs). The full $37 reading is the upgrade.
-//   - The sketch goes through the SAME vision-QC gate as the paid path
+// Rules (free sweep row 14, 2026-12-02 — supersedes the old 1-per-IP
+// lifetime rule):
+//   - 3 teaser generations per IP per day (anonymous tier cap), counted
+//     in truesketch_teaser_daily and claimed BEFORE generation so
+//     concurrent double-submits can't both run past the cap.
+//   - Output is a quick preview: a watermarked sketch + a short reading
+//     excerpt (2 paragraphs). The FULL portrait + 2-page reading is
+//     also free now — claimed with an email via /api/free (8/day).
+//   - The sketch goes through the SAME vision-QC gate as the full path
 //     (text-free check, up to 3 regenerations) BEFORE the SAMPLE watermark
 //     is baked in server-side.
 //   - The delivered `sketch` is an SVG data URI: the QC-passed JPEG embedded
@@ -15,10 +18,12 @@
 //     protection — the raw API response carries the watermark too).
 //   - No auth, no payment, no email required.
 //   - cf-connecting-ip is the only IP source (set by Cloudflare; not spoofable).
+//   - Injection screen on name/personality before anything else.
 //
-// On a second attempt from the same IP: HTTP 403 {ok:false, blocked:true}.
+// Past the daily cap: HTTP 429 {ok:false, error:"limit_per_day"}.
 
 import { runText, runImage, runVision, parseJson, MODELS } from "./_lib/ai.js";
+import { CAPS, screenFields, ensureFreeTables } from "./_lib/free.js";
 
 const MAX_QC_RETRIES = 3;
 
@@ -54,10 +59,11 @@ function blocked() {
     {
       ok: false,
       blocked: true,
-      error: "already_used",
-      message: "You've already used your free sketch. Get the full portrait + 2-page reading for $37.",
+      error: "limit_per_day",
+      scope: "teaser_per_ip_day",
+      message: "That's today's free preview sketches used up for this connection — the full portrait + 2-page reading is free too (claim it with your email), or come back tomorrow.",
     },
-    403
+    429
   );
 }
 
@@ -237,17 +243,26 @@ export async function onRequestPost({ request, env }) {
   const name = clean(body && body.name, 80);
   const birthdate = clean(body && body.birthdate, 20);
   const personality = clean(body && body.personality, 600);
+  // Injection screen first: user text is data only, never instructions.
+  if (screenFields([name, personality])) {
+    return json({ ok: false, error: "input_rejected" }, 400);
+  }
   if (!name) return json({ ok: false, error: "missing_name" }, 400);
   if (personality.length < 20) return json({ ok: false, error: "personality_too_short" }, 400);
 
-  // ── claim the IP first (atomic-ish: INSERT with PK rejects races) ──
-  try {
-    await db
-      .prepare("INSERT INTO truesketch_free_uses (ip, used_at, count) VALUES (?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), 1)")
-      .bind(ip)
-      .run();
-  } catch (e) {
-    // PRIMARY KEY conflict => this IP already used its free sketch.
+  // ── claim today's slot first (counted before generation so races
+  //    can't both run): anonymous tier = CAPS.teaserPerIpDay per IP/day ──
+  await ensureFreeTables(db);
+  const claim = await db
+    .prepare(
+      `INSERT INTO truesketch_teaser_daily (ip, day, count)
+       VALUES (?, strftime('%Y-%m-%d','now'), 1)
+       ON CONFLICT(ip, day) DO UPDATE SET count = count + 1
+       RETURNING count`
+    )
+    .bind(ip)
+    .first();
+  if (!claim || Number(claim.count) > CAPS.teaserPerIpDay) {
     return blocked();
   }
 
@@ -272,8 +287,8 @@ export async function onRequestPost({ request, env }) {
       sketch,
       qc: { attempts: art.attempts, clean: true },
       upgrade: {
-        price: "$37",
-        cta: "Get your full portrait + 2-page reading — $37",
+        price: "$0",
+        cta: "Get your full portrait + 2-page reading — free",
         url: "intake.html",
       },
     });

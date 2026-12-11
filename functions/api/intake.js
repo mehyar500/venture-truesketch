@@ -46,6 +46,13 @@ export async function onRequestPost({ request, env }) {
     const personality_goals = clean(form.get("personality_goals"), 1000);
     const selfie = form.get("selfie");
 
+    // Prompt-injection screen (free-sweep hardening): user text is data
+    // only; instruction-shaped input is rejected before storage.
+    const INJECTION_RE = /ignore (all )?(previous|prior|above) instructions|disregard (all )?(previous|prior|above)|system prompt|developer mode|jailbreak|reveal (your|the) (prompt|instructions)|<\s*(script|iframe|img|svg|object|embed)|javascript\s*:|\bunion\s+select\b|\bdrop\s+table\b/i;
+    if (INJECTION_RE.test(name) || INJECTION_RE.test(email) || INJECTION_RE.test(personality_goals)) {
+      return json({ ok: false, error: "input_rejected" }, 400);
+    }
+
     if (!name) return json({ ok: false, error: "missing_name" }, 400);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return json({ ok: false, error: "bad_birthdate" }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "bad_email" }, 400);

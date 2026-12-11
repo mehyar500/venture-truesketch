@@ -1,15 +1,18 @@
-/* TrueSketch — mystical/premium dark theme, mobile-first, vanilla, no build step. */
+/* TrueSketch — Aqua Splash theme: Documents/letters Mode 3, LINER MOTIF
+   (aqua tone-on-tone pattern on covers/dividers — the "inside cover" of
+   the reading). Splash Deep grounds, aqua surfaces, ink text; gold leads
+   only on the price card. Mobile-first, vanilla, no build step. */
 :root {
-  --bg: #0d0a16;
-  --bg-2: #141020;
-  --surface: #171226;
-  --surface-2: #1e1730;
-  --line: #2c2344;
-  --text: #f4f0fa;
-  --muted: #a99fc4;
-  --accent: #8b5cf6;
-  --accent-2: #6d3ff5;
-  --accent-soft: rgba(139, 92, 246, .14);
+  --bg: #07272b;
+  --bg-2: #0a3236;
+  --surface: #0c3b3e;
+  --surface-2: #10555a;
+  --line: #175a60;
+  --text: #f2fafa;
+  --muted: #a8c8ca;
+  --accent: #85ced1;
+  --accent-2: #1b7a80;
+  --accent-soft: rgba(133, 206, 209, .14);
   --gold: #e8b04b;
   --gold-soft: rgba(232, 176, 75, .12);
   --ok: #3ecf8e;
@@ -24,7 +27,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 50% -80px, #1d1433 0%, var(--bg) 60%) fixed, var(--bg);
+  background: radial-gradient(1200px 600px at 50% -80px, #0e4a4f 0%, var(--bg) 60%) fixed, var(--bg);
   color: var(--text);
   font-family: var(--font);
   line-height: 1.6;
@@ -34,7 +37,7 @@ body {
 /* ---------- header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(13, 10, 22, .92);
+  background: rgba(7, 39, 43, .92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -57,13 +60,13 @@ h1 { font-size: 34px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 12px;
 h2 { font-size: 24px; letter-spacing: -.5px; margin: 0 0 10px; }
 h3 { font-size: 18px; margin: 0 0 8px; }
 p.lede { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
-.eyebrow { color: var(--gold); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px; }
 .disclaimer { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); }
 .disclaimer strong { color: var(--text); }
 
 /* ---------- hero ---------- */
 .hero { padding: 48px 0 8px; text-align: center; }
-.hero .logo-mark { width: 110px; height: 110px; border-radius: 24px; box-shadow: 0 8px 40px rgba(139,92,246,.35); margin-bottom: 18px; }
+.hero .logo-mark { width: 110px; height: 110px; border-radius: 24px; box-shadow: 0 8px 40px rgba(133,206,209,.35); margin-bottom: 18px; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; justify-content: center; }
 .hero-proof { margin-top: 16px; color: var(--muted); font-size: 14px; }
 .hero-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
@@ -81,7 +84,7 @@ p.lede { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
 }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .55; cursor: wait; }
-.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 4px 24px rgba(139,92,246,.4); }
+.btn-primary { background: var(--accent); color: #0c3b3e; box-shadow: 0 4px 24px rgba(133,206,209,.35); }
 .btn-primary:hover { opacity: .92; }
 .btn-gold { background: linear-gradient(135deg, #f0c060, #d99a2b); color: #23160a; }
 .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
@@ -128,7 +131,7 @@ p.lede { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
 /* ---------- teaser ---------- */
 .teaser-frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .teaser-frame img { width: 100%; display: block; }
-.teaser-excerpt { padding: 20px; font-family: var(--serif); font-size: 17px; color: #e8e2f5; }
+.teaser-excerpt { padding: 20px; font-family: var(--serif); font-size: 17px; color: #e6f4f4; }
 .teaser-excerpt .byline { font-family: var(--font); font-size: 13px; color: var(--muted); margin-bottom: 12px; }
 .watermark-band { background: var(--gold-soft); color: var(--gold); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 8px; text-align: center; }
 
@@ -137,7 +140,7 @@ p.lede { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
 .field { margin-bottom: 18px; }
 .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
 .field .hint { font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 4px; }
-.field input[type="text"], .field input[type="email"], .field input[type="date"], .field textarea {
+.field input[type="text"], .field input[type="email"], .field input[type="tel"], .field input[type="date"], .field textarea {
   width: 100%; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px;
   color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px;
 }
@@ -155,7 +158,7 @@ p.lede { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .token-form { display: flex; gap: 10px; }
 .token-form input { flex: 1; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; }
-.reading { font-family: var(--serif); font-size: 17px; line-height: 1.75; color: #e9e4f6; }
+.reading { font-family: var(--serif); font-size: 17px; line-height: 1.75; color: #e9f4f4; }
 .reading h3 { font-family: var(--font); color: var(--gold); font-size: 19px; margin: 28px 0 10px; }
 .reading h2 { font-family: var(--font); }
 .sketch-frame { border: 1px solid var(--gold); border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 44px rgba(232,176,75,.15); }
@@ -179,3 +182,23 @@ footer .inner { max-width: var(--maxw); margin: 0 auto; padding: 22px 18px; disp
 }
 footer a { color: var(--muted); text-decoration: none; }
 footer a:hover { color: var(--text); }
+
+/* ---------- liner motif + gate UI (freemium retrofit, 2026-12-10) ---------- */
+.liner-band {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 12px 12px, rgba(133,206,209,.30) 2px, transparent 2.6px) 0 0 / 28px 28px,
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  padding: 20px; text-align: center; font-size: 15px;
+}
+.liner-band a { color: var(--accent); font-weight: 700; }
+.btn-hero { font-size: 19px; padding: 18px 30px; border-radius: 12px; }
+.ts-auth { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-left: 16px; }
+.ts-auth .ts-count { color: var(--accent); font-weight: 700; }
+.ts-auth button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.ts-auth button:hover { color: var(--text); }
+.ts-auth a { margin-left: 0; color: var(--accent); font-weight: 700; }
+.fineprint { max-width: var(--maxw); margin: 0 auto; padding: 0 18px 16px; font-size: 12px; color: var(--muted); text-align: center; }
+.signin-card { text-align: center; }
+.signin-card .btn { margin-top: 8px; }
+.counter-line { color: var(--accent); font-weight: 700; font-size: 14px; margin: 0 0 14px; }

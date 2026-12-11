@@ -67,3 +67,57 @@ ON CONFLICT(id) DO UPDATE SET
   description=excluded.description, success_url_template=excluded.success_url_template,
   cancel_url=excluded.cancel_url, allowed_return_hosts=excluded.allowed_return_hosts,
   active=excluded.active;
+
+-- ── free sweep (2026-12-02, row 14): FREE_MODE claim + teaser tables ──
+-- Created self-healing at runtime by functions/api/_lib/free.js
+-- (ensureFreeTables); recorded here as the schema of record.
+CREATE TABLE IF NOT EXISTS truesketch_free_claims (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  intake_id  TEXT NOT NULL UNIQUE,
+  email      TEXT NOT NULL,
+  ip         TEXT,
+  day        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d','now')),
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS truesketch_teaser_daily (
+  ip    TEXT NOT NULL,
+  day   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d','now')),
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (ip, day)
+);
+
+-- ── freemium retrofit (2026-12-10, row 14): fleet sign-in gate ──
+-- Created self-healing at runtime by functions/api/_gate.js
+-- (ensureGateTables); shared fleet shapes in the same hub D1.
+CREATE TABLE IF NOT EXISTS product_usage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product TEXT NOT NULL,
+  email TEXT NOT NULL,
+  action TEXT NOT NULL,
+  meta TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_product_usage_pe ON product_usage(product, email);
+CREATE TABLE IF NOT EXISTS product_sessions (
+  id TEXT PRIMARY KEY,
+  product TEXT NOT NULL,
+  email TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  exp INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS product_oauth_states (
+  state_hash TEXT PRIMARY KEY,
+  product TEXT NOT NULL,
+  verifier TEXT NOT NULL,
+  return_to TEXT,
+  expires_at INTEGER NOT NULL
+);
+
+-- ── capture standard (2026-12-10): phone/ZIP/SMS-consent columns ──
+-- Added self-healing at runtime by functions/api/subscribe.js
+-- (ensureCaptureColumns); recorded here as the schema of record.
+ALTER TABLE truesketch_subscribers ADD COLUMN phone TEXT;
+ALTER TABLE truesketch_subscribers ADD COLUMN zip TEXT;
+ALTER TABLE truesketch_subscribers ADD COLUMN sms_consent INTEGER DEFAULT 0;
+ALTER TABLE truesketch_subscribers ADD COLUMN sms_consent_at TEXT;
+ALTER TABLE truesketch_subscribers ADD COLUMN sms_consent_version TEXT;

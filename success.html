@@ -45,7 +45,7 @@
 <main>
   <section class="centered" id="state-paid" hidden>
     <div class="check">✓</div>
-    <h1>Payment confirmed.</h1>
+    <h1>You're in ✦</h1>
     <p class="lede">Your sketch and reading are being created right now — usually ready within a few minutes. This page updates on its own; your private gallery link is also on its way to your email.</p>
     <div class="spinner" id="gen-spinner"></div>
     <p class="lede" id="gen-label">Sharpening pencils…</p>
@@ -54,13 +54,13 @@
 
   <section class="centered" id="state-unknown" hidden>
     <h1>Looking for your order…</h1>
-    <p class="lede" id="unknown-label">Checking your payment status.</p>
+    <p class="lede" id="unknown-label">Checking your claim status.</p>
     <div class="spinner"></div>
   </section>
 
   <section id="token-section">
     <h2>No token in this link?</h2>
-    <p class="lede">Your receipt email carries a private access token. Paste it here to jump to your order status.</p>
+    <p class="lede">Your claim email carries a private access token. Paste it here to jump to your order status.</p>
     <form id="token-form" novalidate>
       <div class="token-form">
         <input type="text" id="token-input" placeholder="paste your token" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -72,7 +72,7 @@
 
   <section id="state-failed" hidden>
     <h2>Something went sideways</h2>
-    <p class="lede">Your payment went through, but generation hit a snag. Nothing is lost — email <a href="mailto:team@mehyar.us">team@mehyar.us</a> with your token and we'll re-run it free, or refund you in full.</p>
+    <p class="lede">Generation hit a snag. Nothing is lost — email <a href="mailto:team@mehyar.us">team@mehyar.us</a> with your token and we'll re-run it free.</p>
     <div class="disclaimer"><strong>Your token:</strong> <span id="failed-token"></span></div>
   </section>
 </main>
@@ -115,7 +115,7 @@
   if (!token) {
     unknownSec.hidden = false;
     document.getElementById("unknown-label").textContent =
-      "There's no order token in this link yet — it arrives right after checkout. Paste it above if you have it.";
+      "There's no order token in this link yet — it arrives with your free claim. Paste it above if you have it.";
     return;
   }
   unknownSec.hidden = false;
@@ -130,7 +130,7 @@
         unknownSec.hidden = false;
         paidSec.hidden = true;
         document.getElementById("unknown-label").textContent =
-          "We couldn't find that order yet — payments can take a minute to register. This page keeps checking.";
+          "We couldn't find that order yet — claims can take a minute to register. This page keeps checking.";
         schedule();
         return;
       }
